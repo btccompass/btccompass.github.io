@@ -1,1 +1,63 @@
-# btc-consensus
+# ₿ Bitcoin Consensus Dashboard
+
+**Updated:** 2026-12-24 23:42 UTC | 2026-12-24 06:42 PM EST  
+**BTC price:** $49,317
+
+## 🟢 BUY / ACCUMULATE
+
+**Value 11 | Neutral 5 | Risk 0 | N/A 3**
+
+
+### On-Chain
+
+| Indicator | Value | Signal | Thresholds |
+|---|---|---|---|
+| MVRV Ratio | 0.95 | 🟢 VALUE **[NEAR FLIP]** | Buy &lt; 1.00 · Sell &gt; 2.50 |
+| NUPL | -0.052 | 🟢 VALUE | Buy &lt; 0.000 · Sell &gt; 0.700 |
+| Puell Multiple | 0.53 | 🟡 NEUTRAL | Buy &lt; 0.50 · Sell &gt; 2.20 |
+| RHODL proxy* | N/A | ⚠️ N/A | Buy &lt; 1,000 · Sell &gt; 10,000 |
+| Reserve Risk proxy* | N/A | ⚠️ N/A | Buy &lt; 0.00150 · Sell &gt; 0.00500 |
+
+### Price & Valuation
+
+| Indicator | Value | Signal | Thresholds |
+|---|---|---|---|
+| Mayer Multiple | 0.72 | 🟢 VALUE | Buy &lt; 0.80 · Sell &gt; 2.20 |
+| 200-Week MA Heatmap | -28.3% | 🟢 VALUE | Buy &lt; +0.0% · Sell &gt; +200.0% |
+| 2-Year MA Multiplier | 0.57x | 🟢 VALUE | Buy &lt; 1.00x · Sell &gt; 5.00x |
+| Ahr999 Index | 0.19 | 🟢 VALUE | Buy &lt; 0.45 · Sell &gt; 4.00 |
+
+### Technical
+
+| Indicator | Value | Signal | Thresholds |
+|---|---|---|---|
+| RSI (14-Day) | 47.7 | 🟡 NEUTRAL | Buy &lt; 30.0 · Sell &gt; 75.0 |
+| RSI (14-Week) | 31.5 | 🟢 VALUE | Buy &lt; 35.0 · Sell &gt; 80.0 |
+| Pi Cycle (111d / 2x350d) | 0.494 | 🟢 VALUE | Buy &lt; 0.750 · Sell &gt;= 1.000 |
+
+### Market Structure & Cycles
+
+| Indicator | Value | Signal | Thresholds |
+|---|---|---|---|
+| BTC Dominance | 54.4% | 🟡 NEUTRAL | Buy &gt; 58.0% · Sell &lt; 42.0% |
+| Altcoin Season Index | 45% | 🟡 NEUTRAL | Buy &lt; 25% · Sell &gt; 75% |
+| CBBI | 18 | 🟢 VALUE | Buy &lt; 25 · Sell &gt; 85 |
+| BTC vs S&P 500 (90d) | -37.3% | 🟢 VALUE | Buy &lt; -20.0% · Sell &gt; +50.0% |
+
+### Sentiment & Macro
+
+| Indicator | Value | Signal | Thresholds |
+|---|---|---|---|
+| Fear & Greed | 13 | 🟢 VALUE | Buy &lt; 25 · Sell &gt; 75 |
+| US M2 YoY | N/A | ⚠️ N/A | Buy &gt; +5.00% · Sell &lt; +0.00% |
+| DXY / 50d SMA | 1.023 | 🟡 NEUTRAL | Buy &lt; 1.000 · Sell &gt; 1.030 |
+
+\* Open-data proxy, not the proprietary metric; thresholds are not calibrated to it.
+
+## Last 30 runs
+
+| Date (UTC) | BTC | Signal | Value / Neutral / Risk / N/A |
+|---|---|---|---|
+| 2026-12-24 | $49,317 | 🟢 BUY / ACCUMULATE | 11 / 5 / 0 / 3 |
+
+[Full history](signal_history.csv) · On-chain data: Coin Metrics Community (CC BY-NC 4.0) · Not financial advice.

@@ -1,0 +1,34 @@
+name: Run backtest
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: btc-consensus
+  cancel-in-progress: false
+
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python backtest.py
+      - name: Save results
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [ -f BACKTEST.md ] || exit 0
+          git add BACKTEST.md backtest_signals.csv
+          git diff --cached --quiet && exit 0
+          git commit -m "Backtest results"
+          git pull --rebase
+          git push

@@ -413,6 +413,8 @@ def write_readme(rows, signal, counts, price_text, history):
     for h in reversed(history[-30:]):
         p = f"${float(h['btc_price']):,.0f}" if h["btc_price"] else "N/A"
         out.append(f"| {h['date_utc']} | {p} | {h['signal']} | {h['value']} / {h['neutral']} / {h['risk']} / {h['na']} |")
+    if os.path.exists("BACKTEST.md"):
+        out += ["", "**[Backtest: how these rules did in the past](BACKTEST.md)**"]
     out += ["", "[Full history](signal_history.csv) · On-chain data: Coin Metrics Community (CC BY-NC 4.0) · "
             "Not financial advice."]
     with open("README.md", "w", encoding="utf-8") as f:

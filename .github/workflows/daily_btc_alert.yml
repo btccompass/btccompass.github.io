@@ -1,0 +1,40 @@
+name: Daily BTC Consensus Alert
+
+on:
+  schedule:
+    - cron: "10 0 * * *"   # 00:10 UTC every day
+  workflow_dispatch:        # the "Run workflow" button
+
+permissions:
+  contents: write
+
+concurrency:
+  group: btc-consensus
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Run bot
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python consensus_bot.py
+      - name: Save dashboard and history
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [ -f signal_history.csv ] || exit 0
+          git add README.md signal_history.csv
+          git diff --cached --quiet && exit 0
+          git commit -m "Daily consensus update"
+          git pull --rebase
+          git push

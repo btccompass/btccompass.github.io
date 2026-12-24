@@ -278,8 +278,22 @@ def fear_greed():
     return float(get("https://api.alternative.me/fng/?limit=1").json()["data"][0]["value"])
 
 
+def fred_csv():
+    """FRED can stall requests posing as a browser from cloud servers, so try plain first."""
+    error = None
+    for headers in ({}, HEADERS, {}):
+        try:
+            r = requests.get(FRED_URL, headers=headers, timeout=TIMEOUT)
+            r.raise_for_status()
+            return r.text
+        except requests.RequestException as exc:
+            log.warning("FRED attempt failed: %s", type(exc).__name__)
+            error = exc
+    raise error
+
+
 def m2_yoy():
-    df = pd.read_csv(io.StringIO(get(FRED_URL).text))
+    df = pd.read_csv(io.StringIO(fred_csv()))
     s = pd.Series(pd.to_numeric(df.iloc[:, 1], errors="coerce").values,
                   index=pd.to_datetime(df.iloc[:, 0]))
     s = fresh(s, 100, "M2")

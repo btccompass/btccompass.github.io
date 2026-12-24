@@ -1,11 +1,11 @@
 # ₿ Bitcoin Consensus Dashboard
 
-**Updated:** 2026-12-24 23:42 UTC | 2026-12-24 06:42 PM EST  
-**BTC price:** $49,317
+**Updated:** 2026-12-24 23:48 UTC | 2026-12-24 06:48 PM EST  
+**BTC price:** $49,292
 
 ## 🟢 BUY / ACCUMULATE
 
-**Value 11 | Neutral 5 | Risk 0 | N/A 3**
+**Value 12 | Neutral 5 | Risk 0 | N/A 2**
 
 
 ### On-Chain
@@ -32,7 +32,7 @@
 | Indicator | Value | Signal | Thresholds |
 |---|---|---|---|
 | RSI (14-Day) | 47.7 | 🟡 NEUTRAL | Buy &lt; 30.0 · Sell &gt; 75.0 |
-| RSI (14-Week) | 31.5 | 🟢 VALUE | Buy &lt; 35.0 · Sell &gt; 80.0 |
+| RSI (14-Week) | 31.4 | 🟢 VALUE | Buy &lt; 35.0 · Sell &gt; 80.0 |
 | Pi Cycle (111d / 2x350d) | 0.494 | 🟢 VALUE | Buy &lt; 0.750 · Sell &gt;= 1.000 |
 
 ### Market Structure & Cycles
@@ -40,7 +40,7 @@
 | Indicator | Value | Signal | Thresholds |
 |---|---|---|---|
 | BTC Dominance | 54.4% | 🟡 NEUTRAL | Buy &gt; 58.0% · Sell &lt; 42.0% |
-| Altcoin Season Index | 45% | 🟡 NEUTRAL | Buy &lt; 25% · Sell &gt; 75% |
+| Altcoin Season Index | 48% | 🟡 NEUTRAL | Buy &lt; 25% · Sell &gt; 75% |
 | CBBI | 18 | 🟢 VALUE | Buy &lt; 25 · Sell &gt; 85 |
 | BTC vs S&P 500 (90d) | -37.3% | 🟢 VALUE | Buy &lt; -20.0% · Sell &gt; +50.0% |
 
@@ -49,7 +49,7 @@
 | Indicator | Value | Signal | Thresholds |
 |---|---|---|---|
 | Fear & Greed | 13 | 🟢 VALUE | Buy &lt; 25 · Sell &gt; 75 |
-| US M2 YoY | N/A | ⚠️ N/A | Buy &gt; +5.00% · Sell &lt; +0.00% |
+| US M2 YoY | +5.87% | 🟢 VALUE | Buy &gt; +5.00% · Sell &lt; +0.00% |
 | DXY / 50d SMA | 1.023 | 🟡 NEUTRAL | Buy &lt; 1.000 · Sell &gt; 1.030 |
 
 \* Open-data proxy, not the proprietary metric; thresholds are not calibrated to it.
@@ -58,6 +58,6 @@
 
 | Date (UTC) | BTC | Signal | Value / Neutral / Risk / N/A |
 |---|---|---|---|
-| 2026-12-24 | $49,317 | 🟢 BUY / ACCUMULATE | 11 / 5 / 0 / 3 |
+| 2026-12-24 | $49,292 | 🟢 BUY / ACCUMULATE | 12 / 5 / 0 / 2 |
 
 [Full history](signal_history.csv) · On-chain data: Coin Metrics Community (CC BY-NC 4.0) · Not financial advice.

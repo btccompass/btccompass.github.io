@@ -347,11 +347,21 @@ def evaluate():
     return rows
 
 
-SIGNALS = {"BUY": "🟢 BUY / ACCUMULATE", "SELL": "🔴 SELL / DISTRIBUTE", "HOLD": "🟡 HOLD / NEUTRAL"}
+SIGNALS = {"BUY": "🟢 BUY / ACCUMULATE", "SELL": "🔴 SELL / DISTRIBUTE", "HOLD": "🟡 HOLD / NEUTRAL",
+           "KEEP": "🟠 KEEP BUYING"}
 
 
 def decide(value, risk):
     return "BUY" if value >= BUY_VOTES else "SELL" if risk >= SELL_VOTES else "HOLD"
+
+
+def with_keep(signals):
+    """A HOLD day after a BUY, with no SELL since, becomes KEEP (keep buying)."""
+    buying, out = False, []
+    for s in signals:
+        buying = True if s == "BUY" else False if s == "SELL" else buying
+        out.append("KEEP" if s == "HOLD" and buying else s)
+    return out
 
 
 def summarize(rows):
@@ -400,6 +410,7 @@ def chart_data():
     d = pd.concat(frames).dropna()
     d["date"] = pd.to_datetime(d["date"])
     d = d.drop_duplicates("date", keep="last").sort_values("date")  # live log wins
+    d["sig"] = with_keep([decide(v, r) for v, r in zip(d["value"], d["risk"])])  # over all history
     return d[d["date"] >= CHART_START].reset_index(drop=True)
 
 
@@ -413,8 +424,9 @@ def write_chart():
 
     d = chart_data()
     x, y = md.date2num(d["date"]), d["btc_price"].to_numpy()
-    sig = [decide(v, r) for v, r in zip(d["value"], d["risk"])]
-    color = {"BUY": "#008300", "HOLD": "#b5b3ac", "SELL": "#d03b3b"}
+    sig = d["sig"].tolist()
+    color = {"BUY": "#008300", "KEEP": "#f08c00", "HOLD": "#b5b3ac", "SELL": "#d03b3b"}
+    label = {"BUY": "BUY", "KEEP": "KEEP BUYING", "HOLD": "HOLD", "SELL": "SELL"}
     fig, (ax, lane) = plt.subplots(2, 1, figsize=(10, 6), sharex=True, facecolor="#fcfcfb",
                                    gridspec_kw={"height_ratios": [8, 1.3], "hspace": 0.05})
     points = np.c_[x, y]
@@ -428,11 +440,12 @@ def write_chart():
     ax.yaxis.set_major_formatter(lambda v, _: f"${v / 1000:,.0f}k")
     ax.grid(axis="y", color="#e6e5e0", lw=0.8)
     ax.set_title(f"Bitcoin price and signal  |  {d['date'].iloc[-1]:%d %b %Y}: "
-                 f"${y[-1]:,.0f}, {sig[-1]}", loc="left", fontsize=12, color="#0b0b0b", pad=28)
-    ax.legend(handles=[Line2D([], [], color=color[k], lw=4, label=k) for k in color],
-              loc="lower left", bbox_to_anchor=(0, 1.0), ncol=3, frameon=False)
+                 f"${y[-1]:,.0f}, {label[sig[-1]]}", loc="left", fontsize=12, color="#0b0b0b", pad=28)
+    ax.legend(handles=[Line2D([], [], color=color[k], lw=4, label=label[k]) for k in color],
+              loc="lower left", bbox_to_anchor=(0, 1.0), ncol=4, frameon=False)
     for name, level in (("BUY", 1), ("SELL", 0)):
-        lane.vlines(x[[s == name for s in sig]], level + 0.08, level + 0.92, color=color[name], lw=1.2)
+        for kind in (("BUY", "KEEP") if name == "BUY" else ("SELL",)):
+            lane.vlines(x[[s == kind for s in sig]], level + 0.08, level + 0.92, color=color[kind], lw=1.2)
     lane.set_ylim(0, 2)
     lane.set_yticks([1.5, 0.5], ["BUY", "SELL"], fontsize=9)
     lane.xaxis.set_major_locator(md.YearLocator())
@@ -449,7 +462,8 @@ def write_chart():
 def write_readme(rows, signal, counts, price_text, history):
     out = ["# ₿ Bitcoin Consensus Dashboard", "", f"**Updated:** {stamps()}  ",
            f"**BTC price:** {price_text}", "", f"## {signal}", "", f"**{scorecard(counts)}**", "",
-           f"BUY needs {BUY_VOTES}+ Value votes. SELL needs {SELL_VOTES}+ Risk votes. Otherwise HOLD.", ""]
+           f"BUY needs {BUY_VOTES}+ Value votes. SELL needs {SELL_VOTES}+ Risk votes. "
+           "After a BUY it says KEEP BUYING until a SELL. Otherwise HOLD.", ""]
     if os.path.exists(CHART_FILE):
         out += [f"![Bitcoin price coloured by signal since 2022]({CHART_FILE})", "",
                 "_Past days use the 15 indicators that could be backtested; new days use all that work. "
@@ -514,6 +528,14 @@ def send_telegram(lines):
 def main():
     rows = evaluate()
     signal, counts = summarize(rows)
+    if signal == SIGNALS["HOLD"]:  # still in a buying stretch?
+        try:
+            past = chart_data()
+            past = past[past["date"] < TODAY]
+            if len(past) and past["sig"].iloc[-1] in ("BUY", "KEEP"):
+                signal = SIGNALS["KEEP"]
+        except Exception as exc:
+            log.error("keep-buying check failed: %s", exc)
     try:
         btc_price = round(price(), 2)
     except Exception:

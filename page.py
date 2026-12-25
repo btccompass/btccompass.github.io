@@ -45,11 +45,11 @@ def payload():
 TEMPLATE = r"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>BTC Signal</title>
+<title>BTC Compass</title>
 <meta name="theme-color" content="#0d0f14">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="BTC Signal">
+<meta name="apple-mobile-web-app-title" content="BTC Compass">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
@@ -87,6 +87,7 @@ details{margin-top:4px}summary{font-size:12px;color:#969cab;cursor:pointer}
 .warn{background:#4a3710;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:13px;display:none}
 </style></head><body>
 <div class="warn" id="stale">This reading is more than 2 days old. The daily update may have stopped.</div>
+<h1 style="font-size:20px;text-align:center;margin-bottom:12px">🧭 BTC Compass</h1>
 <div id="hero"></div>
 <div class="card">
 <div class="tabs" id="tabs"></div><div class="read" id="read"></div><svg id="chart" viewBox="0 0 500 270"></svg>

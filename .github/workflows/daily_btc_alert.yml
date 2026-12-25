@@ -34,6 +34,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           [ -f signal_history.csv ] || exit 0
           git add README.md signal_history.csv
+          [ -f signal_chart.png ] && git add signal_chart.png
           git diff --cached --quiet && exit 0
           git commit -m "Daily consensus update"
           git pull --rebase

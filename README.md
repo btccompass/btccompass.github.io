@@ -1,7 +1,7 @@
 # ₿ Bitcoin Consensus Dashboard
 
-**Updated:** 2026-12-25 00:24 UTC | 2026-12-24 07:24 PM EST  
-**BTC price:** $49,184
+**Updated:** 2026-12-25 00:39 UTC | 2026-12-24 07:39 PM EST  
+**BTC price:** $49,197
 
 ## 🟢 BUY / ACCUMULATE
 
@@ -64,7 +64,7 @@ _Past days use the 15 indicators that could be backtested; new days use all that
 
 | Date (UTC) | BTC | Signal | Value / Neutral / Risk / N/A |
 |---|---|---|---|
-| 2026-12-25 | $49,184 | 🟢 BUY / ACCUMULATE | 12 / 5 / 0 / 2 |
+| 2026-12-25 | $49,197 | 🟢 BUY / ACCUMULATE | 12 / 5 / 0 / 2 |
 | 2026-12-24 | $49,292 | 🟢 BUY / ACCUMULATE | 12 / 5 / 0 / 2 |
 
 **[Backtest report](BACKTEST.md)** (main results use SELL at 10, not 5)

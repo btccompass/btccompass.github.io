@@ -1,11 +1,17 @@
 # ₿ Bitcoin Consensus Dashboard
 
-**Updated:** 2026-12-25 00:01 UTC | 2026-12-24 07:01 PM EST  
-**BTC price:** $49,125
+**Updated:** 2026-12-25 00:24 UTC | 2026-12-24 07:24 PM EST  
+**BTC price:** $49,184
 
 ## 🟢 BUY / ACCUMULATE
 
 **Value 12 | Neutral 5 | Risk 0 | N/A 2**
+
+BUY needs 10+ Value votes. SELL needs 5+ Risk votes. Otherwise HOLD.
+
+![Bitcoin price coloured by signal since 2022](signal_chart.png)
+
+_Past days use the 15 indicators that could be backtested; new days use all that work. The colours apply today's rule to the past._
 
 
 ### On-Chain
@@ -23,7 +29,7 @@
 | Indicator | Value | Signal | Thresholds |
 |---|---|---|---|
 | Mayer Multiple | 0.72 | 🟢 VALUE | Buy &lt; 0.80 · Sell &gt; 2.20 |
-| 200-Week MA Heatmap | -28.6% | 🟢 VALUE | Buy &lt; +0.0% · Sell &gt; +200.0% |
+| 200-Week MA Heatmap | -28.5% | 🟢 VALUE | Buy &lt; +0.0% · Sell &gt; +200.0% |
 | 2-Year MA Multiplier | 0.57x | 🟢 VALUE | Buy &lt; 1.00x · Sell &gt; 5.00x |
 | Ahr999 Index | 0.19 | 🟢 VALUE | Buy &lt; 0.45 · Sell &gt; 4.00 |
 
@@ -31,9 +37,9 @@
 
 | Indicator | Value | Signal | Thresholds |
 |---|---|---|---|
-| RSI (14-Day) | 47.2 | 🟡 NEUTRAL | Buy &lt; 30.0 · Sell &gt; 75.0 |
-| RSI (14-Week) | 31.2 | 🟢 VALUE | Buy &lt; 35.0 · Sell &gt; 80.0 |
-| Pi Cycle (111d / 2x350d) | 0.494 | 🟢 VALUE | Buy &lt; 0.750 · Sell &gt;= 1.000 |
+| RSI (14-Day) | 47.4 | 🟡 NEUTRAL | Buy &lt; 30.0 · Sell &gt; 75.0 |
+| RSI (14-Week) | 31.3 | 🟢 VALUE | Buy &lt; 35.0 · Sell &gt; 80.0 |
+| Pi Cycle (111d / 2x350d) | 0.493 | 🟢 VALUE | Buy &lt; 0.750 · Sell &gt;= 1.000 |
 
 ### Market Structure & Cycles
 
@@ -42,7 +48,7 @@
 | BTC Dominance | 54.4% | 🟡 NEUTRAL | Buy &gt; 58.0% · Sell &lt; 42.0% |
 | Altcoin Season Index | 45% | 🟡 NEUTRAL | Buy &lt; 25% · Sell &gt; 75% |
 | CBBI | 18 | 🟢 VALUE | Buy &lt; 25 · Sell &gt; 85 |
-| BTC vs S&P 500 (90d) | -37.8% | 🟢 VALUE | Buy &lt; -20.0% · Sell &gt; +50.0% |
+| BTC vs S&P 500 (90d) | -37.7% | 🟢 VALUE | Buy &lt; -20.0% · Sell &gt; +50.0% |
 
 ### Sentiment & Macro
 
@@ -58,9 +64,9 @@
 
 | Date (UTC) | BTC | Signal | Value / Neutral / Risk / N/A |
 |---|---|---|---|
-| 2026-12-25 | $49,125 | 🟢 BUY / ACCUMULATE | 12 / 5 / 0 / 2 |
+| 2026-12-25 | $49,184 | 🟢 BUY / ACCUMULATE | 12 / 5 / 0 / 2 |
 | 2026-12-24 | $49,292 | 🟢 BUY / ACCUMULATE | 12 / 5 / 0 / 2 |
 
-**[Backtest: how these rules did in the past](BACKTEST.md)**
+**[Backtest report](BACKTEST.md)** (main results use SELL at 10, not 5)
 
 [Full history](signal_history.csv) · On-chain data: Coin Metrics Community (CC BY-NC 4.0) · Not financial advice.

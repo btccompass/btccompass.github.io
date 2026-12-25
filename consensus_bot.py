@@ -347,7 +347,7 @@ def evaluate():
     return rows
 
 
-SIGNALS = {"BUY": "🟢 BUY / ACCUMULATE", "SELL": "🔴 SELL / DISTRIBUTE", "HOLD": "🟡 HOLD / NEUTRAL",
+SIGNALS = {"BUY": "🟢 BUY / ACCUMULATE", "SELL": "🔴 SELL / DISTRIBUTE", "HOLD": "⚪ STAY OUT",
            "KEEP": "🟠 KEEP BUYING"}
 
 
@@ -426,7 +426,7 @@ def write_chart():
     x, y = md.date2num(d["date"]), d["btc_price"].to_numpy()
     sig = d["sig"].tolist()
     color = {"BUY": "#008300", "KEEP": "#f08c00", "HOLD": "#b5b3ac", "SELL": "#d03b3b"}
-    label = {"BUY": "BUY", "KEEP": "KEEP BUYING", "HOLD": "HOLD", "SELL": "SELL"}
+    label = {"BUY": "BUY", "KEEP": "KEEP BUYING", "HOLD": "STAY OUT", "SELL": "SELL"}
     fig, (ax, lane) = plt.subplots(2, 1, figsize=(10, 6), sharex=True, facecolor="#fcfcfb",
                                    gridspec_kw={"height_ratios": [8, 1.3], "hspace": 0.05})
     points = np.c_[x, y]
@@ -463,7 +463,7 @@ def write_readme(rows, signal, counts, price_text, history):
     out = ["# 🧭 BTC Compass", "", f"**Updated:** {stamps()}  ",
            f"**BTC price:** {price_text}", "", f"## {signal}", "", f"**{scorecard(counts)}**", "",
            f"BUY needs {BUY_VOTES}+ Value votes. SELL needs {SELL_VOTES}+ Risk votes. "
-           "After a BUY it says KEEP BUYING until a SELL. Otherwise HOLD.", ""]
+           "After a BUY it says KEEP BUYING until a SELL. After a SELL it says STAY OUT (of the market) until the next BUY.", ""]
     if os.path.exists(CHART_FILE):
         out += [f"![Bitcoin price coloured by signal since 2022]({CHART_FILE})", "",
                 "_Past days use the 15 indicators that could be backtested; new days use all that work. "

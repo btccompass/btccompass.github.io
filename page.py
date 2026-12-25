@@ -134,7 +134,7 @@ details{margin-top:4px}summary{font-size:12px;color:#969cab;cursor:pointer}
 <div class="chips" id="tabs"></div>
 <div class="read" id="read"></div>
 <svg id="chart" viewBox="0 0 500 250"></svg>
-<div class="key"><span><b style="background:#2fbf71"></b>Buy</span><span><b style="background:#ffa01f"></b>Keep buying</span><span><b style="background:#667085"></b>Hold</span><span><b style="background:#ff5c61"></b>Sell</span></div>
+<div class="key"><span><b style="background:#2fbf71"></b>Buy</span><span><b style="background:#ffa01f"></b>Keep buying</span><span><b style="background:#667085"></b>Stay out</span><span><b style="background:#ff5c61"></b>Sell</span></div>
 <div class="facts" id="facts"></div>
 <details><summary>About the past colours</summary><p class="muted">They apply today's rule to older data with 15 indicators (fewer in the early years). Nobody was shown these signals at the time.</p></details>
 </div>
@@ -143,18 +143,18 @@ details{margin-top:4px}summary{font-size:12px;color:#969cab;cursor:pointer}
 <p class="muted">Tap a group to open it. Free public data, including Coin Metrics Community (CC BY-NC 4.0). Not financial advice.</p>
 <script>
 const D=__DATA__;
-const $=id=>document.getElementById(id), NAME={B:"BUY",K:"KEEP BUYING",H:"HOLD",S:"SELL"}, COL={B:"#2fbf71",K:"#ffa01f",H:"#667085",S:"#ff5c61"};
+const $=id=>document.getElementById(id), NAME={B:"BUY",K:"KEEP BUYING",H:"STAY OUT",S:"SELL"}, COL={B:"#2fbf71",K:"#ffa01f",H:"#667085",S:"#ff5c61"};
 const money=v=>"$"+Math.round(v).toLocaleString("en-US");
 const when=(s,o)=>new Date(s+"T12:00:00Z").toLocaleDateString("en-GB",o);
 const day=s=>when(s,{day:"numeric",month:"short",year:"numeric"}), month=s=>when(s,{month:"short",year:"numeric"});
 if(Date.now()-new Date(D.date+"T12:00:00Z")>2.5*864e5)$("stale").style.display="block";
 
 const cls=D.signal==="NO DATA"?"NO":D.signal, total=D.items.length;
-const act={BUY:"Good time to buy",KEEP:"Carry on with your regular buys",SELL:"Time to sell",HOLD:"Do nothing today","NO DATA":"Too much data is missing"}[D.signal];
+const act={BUY:"Good time to buy",KEEP:"Carry on with your regular buys",SELL:"Time to sell",HOLD:"Be out of the market","NO DATA":"Too much data is missing"}[D.signal];
 const bar=(label,n,need,c)=>`<div class="${c}"><div class="row"><span>${label}</span><span><b>${n}</b> of ${total} · needs ${need}</span></div>
 <div class="bar"><i style="width:${100*n/total}%"></i><u style="left:${100*need/total}%"></u></div></div>`;
 $("hero").innerHTML=`<div class="card hero ${cls}"><div class="muted">${day(D.date)} · BTC ${money(D.price)}</div>
-<div class="sig" style="${D.signal==="KEEP"?"font-size:42px":""}">${D.signal==="KEEP"?"KEEP BUYING":D.signal}</div><div class="act">${act}</div>
+<div class="sig" style="${D.signal==="KEEP"||D.signal==="HOLD"?"font-size:42px":""}">${D.signal==="KEEP"?"KEEP BUYING":D.signal==="HOLD"?"STAY OUT":D.signal}</div><div class="act">${act}</div>
 <div class="meter">${bar("Say cheap",D.value,D.buyNeed,"BUY")}${bar("Say expensive",D.risk,D.sellNeed,"SELL")}</div></div>`;
 
 const yr=s=>s.slice(0,4);

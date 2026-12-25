@@ -460,7 +460,7 @@ def write_chart():
 
 
 def write_readme(rows, signal, counts, price_text, history):
-    out = ["# ₿ Bitcoin Consensus Dashboard", "", f"**Updated:** {stamps()}  ",
+    out = ["# 🧭 BTC Compass", "", f"**Updated:** {stamps()}  ",
            f"**BTC price:** {price_text}", "", f"## {signal}", "", f"**{scorecard(counts)}**", "",
            f"BUY needs {BUY_VOTES}+ Value votes. SELL needs {SELL_VOTES}+ Risk votes. "
            "After a BUY it says KEEP BUYING until a SELL. Otherwise HOLD.", ""]

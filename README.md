@@ -1,7 +1,7 @@
 # 🧭 BTC Compass
 
-**Updated:** 2026-12-25 01:57 UTC | 2026-12-24 08:57 PM EST  
-**BTC price:** $49,509
+**Updated:** 2026-12-25 02:06 UTC | 2026-12-24 09:06 PM EST  
+**BTC price:** $49,523
 
 ## 🟢 BUY / ACCUMULATE
 
@@ -44,7 +44,7 @@ _Past days use the 15 indicators that could be backtested; new days use all that
 | Indicator | Value | Signal | Thresholds |
 |---|---|---|---|
 | BTC Dominance | 54.5% | 🟡 NEUTRAL | Buy &gt; 58.0% · Sell &lt; 42.0% |
-| Altcoin Season Index | 42% | 🟡 NEUTRAL | Buy &lt; 25% · Sell &gt; 75% |
+| Altcoin Season Index | 45% | 🟡 NEUTRAL | Buy &lt; 25% · Sell &gt; 75% |
 | CBBI | 19 | 🟢 VALUE | Buy &lt; 25 · Sell &gt; 85 |
 | BTC vs S&P 500 (90d) | -37.3% | 🟢 VALUE | Buy &lt; -20.0% · Sell &gt; +50.0% |
 
@@ -60,7 +60,7 @@ _Past days use the 15 indicators that could be backtested; new days use all that
 
 | Date (UTC) | BTC | Signal | Value / Neutral / Risk / N/A |
 |---|---|---|---|
-| 2026-12-25 | $49,509 | 🟢 BUY / ACCUMULATE | 12 / 5 / 0 / 0 |
+| 2026-12-25 | $49,523 | 🟢 BUY / ACCUMULATE | 12 / 5 / 0 / 0 |
 | 2026-12-24 | $49,292 | 🟢 BUY / ACCUMULATE | 12 / 5 / 0 / 2 |
 
 **[Backtest report](BACKTEST.md)** (main results use SELL at 10, not 5)

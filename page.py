@@ -15,6 +15,28 @@ PLAIN = {
     "m2": "US money supply growth", "dxy": "US dollar strength"}
 
 
+def cycles(chart):
+    """A cycle runs from its first green BUY to the highest price before the next cycle.
+    A BUY more than 2.5 years after the last cycle began starts a new one."""
+    starts = []
+    for i in chart.index[chart.sig == "BUY"]:
+        if not starts or (chart.date[i] - chart.date[starts[-1]]).days > 913:
+            starts.append(i)
+    out = []
+    for n, a in enumerate(starts):
+        ongoing = n == len(starts) - 1
+        part = chart.loc[a:(len(chart) if ongoing else starts[n + 1]) - 1]
+        top = part.btc_price.idxmax()
+        def point(i):
+            return [chart.date[i].strftime("%Y-%m-%d"), round(chart.btc_price[i])]
+        sells = chart.loc[a:top][lambda d: d.sig == "SELL"]
+        out.append({"start": point(a), "top": point(top), "ongoing": ongoing,
+                    "end": point(len(chart) - 1 if ongoing else top),
+                    "firstSell": point(sells.index[0]) if len(sells) else None,
+                    "bestSell": point(sells.btc_price.idxmax()) if len(sells) else None})
+    return out
+
+
 def payload():
     hist = pd.read_csv("signal_history.csv")
     last = hist.iloc[-1]
@@ -38,7 +60,7 @@ def payload():
     buys = chart.date[chart.sig == "BUY"]
     since = buys.iloc[-1].strftime("%Y-%m-%d") if len(buys) else None
     return {"date": str(last.date_utc), "price": float(last.btc_price), "signal": signal,
-            "since": since, "value": v, "neutral": n, "risk": r, "na": na, "buyNeed": b.BUY_VOTES,
+            "since": since, "cycles": cycles(chart), "value": v, "neutral": n, "risk": r, "na": na, "buyNeed": b.BUY_VOTES,
             "sellNeed": b.SELL_VOTES, "items": items, "series": series}
 
 
@@ -80,79 +102,118 @@ svg{display:block;width:100%;touch-action:pan-y}
 .ind:first-child{border-top:0}
 .ind .muted{font-size:12px}
 .val{text-align:right;white-space:nowrap}
+summary{-webkit-tap-highlight-color:transparent}
 .val strong{display:block;font-size:17px}
 .pill{display:inline-block;font-size:11px;font-weight:700;border-radius:10px;padding:2px 8px;color:var(--c);
 background:color-mix(in srgb,var(--c) 16%,transparent)}
 details{margin-top:4px}summary{font-size:12px;color:#969cab;cursor:pointer}
 .warn{background:#4a3710;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:13px;display:none}
+.act{font-size:18px;font-weight:600;margin-top:2px}
+.bar{height:12px;border-radius:6px;background:#2b303d;position:relative;margin-bottom:14px}
+.bar i{display:block;height:100%;border-radius:6px;background:var(--c)}
+.bar u{position:absolute;top:-4px;bottom:-4px;width:3px;background:#f2f3f5;border-radius:2px}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+.chips button{border-radius:12px;padding:8px 4px;line-height:1.25}
+.chips small{display:block;font-size:11px;font-weight:400;opacity:.75}
+.facts{margin-top:10px}
+.fact{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid #242835;font-size:14px}
+.fact span:last-child{text-align:right}
+.fact[data-i]{cursor:pointer}
+.group{padding:0 16px}
+.group>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;padding:14px 0;color:#f2f3f5;font-size:15px}
+.group>summary::-webkit-details-marker{display:none}
+.group>summary b::after{content:" ▾";color:#969cab}
+.group[open]>summary b::after{content:" ▴"}
+.group .ind:first-of-type{border-top:1px solid #242835}
 </style></head><body>
 <div class="warn" id="stale">This reading is more than 2 days old. The daily update may have stopped.</div>
 <h1 style="font-size:20px;text-align:center;margin-bottom:12px">🧭 BTC Compass</h1>
 <div id="hero"></div>
+<h2>Price and signals</h2>
 <div class="card">
-<div class="tabs" id="tabs"></div><div class="read" id="read"></div><svg id="chart" viewBox="0 0 500 270"></svg>
+<div class="chips" id="tabs"></div>
+<div class="read" id="read"></div>
+<svg id="chart" viewBox="0 0 500 250"></svg>
 <div class="key"><span><b style="background:#2fbf71"></b>Buy</span><span><b style="background:#ffa01f"></b>Keep buying</span><span><b style="background:#667085"></b>Hold</span><span><b style="background:#ff5c61"></b>Sell</span></div>
-<p class="muted" style="margin-top:8px">Past colours apply today's rule to older data with 15 indicators. Fewer existed in the early years.</p>
+<div class="facts" id="facts"></div>
+<details><summary>About the past colours</summary><p class="muted">They apply today's rule to older data with 15 indicators (fewer in the early years). Nobody was shown these signals at the time.</p></details>
 </div>
+<h2>Why: the indicators</h2>
 <div id="list"></div>
-<p class="muted">BTC Dominance, on-chain and market data from free public sources; Coin Metrics Community (CC BY-NC 4.0). Not financial advice.</p>
+<p class="muted">Tap a group to open it. Free public data, including Coin Metrics Community (CC BY-NC 4.0). Not financial advice.</p>
 <script>
 const D=__DATA__;
 const $=id=>document.getElementById(id), NAME={B:"BUY",K:"KEEP BUYING",H:"HOLD",S:"SELL"}, COL={B:"#2fbf71",K:"#ffa01f",H:"#667085",S:"#ff5c61"};
 const money=v=>"$"+Math.round(v).toLocaleString("en-US");
-const day=s=>new Date(s+"T12:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+const when=(s,o)=>new Date(s+"T12:00:00Z").toLocaleDateString("en-GB",o);
+const day=s=>when(s,{day:"numeric",month:"short",year:"numeric"}), month=s=>when(s,{month:"short",year:"numeric"});
 if(Date.now()-new Date(D.date+"T12:00:00Z")>2.5*864e5)$("stale").style.display="block";
-const cls=D.signal==="NO DATA"?"NO":D.signal;
-const why={KEEP:`Keep buying: the last BUY was ${D.since?day(D.since):""} and there has been no SELL since.`,BUY:`${D.value} indicators say cheap. BUY needs ${D.buyNeed}.`,SELL:`${D.risk} indicators say risky. SELL needs ${D.sellNeed}.`,
-HOLD:"Not enough votes for BUY or SELL.","NO DATA":"Too many indicators are missing."}[D.signal];
-const dots=(n,need,c)=>`<div class="dots ${c}">`+Array.from({length:D.items.length},(_,i)=>`<i class="${i<n?"on":""} ${i==need-1?"need":""}"></i>`).join("")+"</div>";
-$("hero").innerHTML=`<div class="card hero ${cls}"><div class="muted">${day(D.date)}</div><div class="price">BTC ${money(D.price)}</div>
-<div class="sig" style="${D.signal==="KEEP"?"font-size:42px":""}">${D.signal==="KEEP"?"KEEP BUYING":D.signal}</div><div>${why}</div><div class="meter">
-<div class="row"><span>Buy votes</span><span><b>${D.value}</b> of ${D.buyNeed} needed</span></div>${dots(D.value,D.buyNeed,"BUY")}
-<div class="row"><span>Sell votes</span><span><b>${D.risk}</b> of ${D.sellNeed} needed</span></div>${dots(D.risk,D.sellNeed,"SELL")}
-<div class="muted">${D.neutral} neutral${D.na?` · ${D.na} without data`:""}</div></div></div>`;
 
-const ago=days=>new Date(Date.parse(D.date+"T12:00:00Z")-days*864e5).toISOString().slice(0,10);
-const RANGES={"All":"0","5 years":ago(1826),"Since 2022":"2022-01-01","1 year":ago(365),"90 days":ago(90),"30 days":ago(30)};
+const cls=D.signal==="NO DATA"?"NO":D.signal, total=D.items.length;
+const act={BUY:"Good time to buy",KEEP:"Carry on with your regular buys",SELL:"Time to sell",HOLD:"Do nothing today","NO DATA":"Too much data is missing"}[D.signal];
+const bar=(label,n,need,c)=>`<div class="${c}"><div class="row"><span>${label}</span><span><b>${n}</b> of ${total} · needs ${need}</span></div>
+<div class="bar"><i style="width:${100*n/total}%"></i><u style="left:${100*need/total}%"></u></div></div>`;
+$("hero").innerHTML=`<div class="card hero ${cls}"><div class="muted">${day(D.date)} · BTC ${money(D.price)}</div>
+<div class="sig" style="${D.signal==="KEEP"?"font-size:42px":""}">${D.signal==="KEEP"?"KEEP BUYING":D.signal}</div><div class="act">${act}</div>
+<div class="meter">${bar("Say cheap",D.value,D.buyNeed,"BUY")}${bar("Say expensive",D.risk,D.sellNeed,"SELL")}</div></div>`;
+
+const yr=s=>s.slice(0,4);
+const views=D.cycles.map((c,i)=>({label:c.ongoing?"Now":`Cycle ${i+1}`,sub:c.ongoing?`since ${month(c.start[0])}`:`${yr(c.start[0])}–${yr(c.top[0])}`,from:c.start[0],to:c.end[0],c}));
+views.push({label:"Everything",sub:`${yr(D.series[0][0])}–${yr(D.date)}`,from:"0",to:"9",c:null});
 let view=[];
-function draw(label){
-  view=D.series.filter(r=>r[0]>=RANGES[label]);
-  [...$("tabs").children].forEach(t=>t.className=t.textContent===label?"on":"");
+const fact=(a,b,extra="")=>`<div class="fact" ${extra}><span class="muted">${a}</span><span>${b}</span></div>`;
+const below=(p,top)=>Math.round(100*(1-p/top));
+function facts(v){
+  const c=v.c;
+  if(!c){$("facts").innerHTML=D.cycles.map((c,i)=>fact(c.ongoing?"Now":`Cycle ${i+1} ›`,
+      c.ongoing?`first BUY ${money(c.start[1])}`:`${money(c.start[1])} → ${money(c.top[1])}`,`data-i="${i}"`)).join("");
+    $("facts").querySelectorAll("[data-i]").forEach(el=>el.onclick=()=>draw(+el.dataset.i));return;}
+  const sell=(p)=>p?`${money(p[1])} · ${month(p[0])}<br><span class="muted">${below(p[1],c.top[1])?below(p[1],c.top[1])+"% under the top":"right at the top"}</span>`:"none";
+  $("facts").innerHTML=fact("First BUY",`${money(c.start[1])} · ${month(c.start[0])}`)+
+    fact(c.ongoing?"Highest since":"Top price",`${money(c.top[1])} · ${month(c.top[0])}`)+
+    (c.ongoing?fact("Today",money(D.price)):fact("Price rose",`${(c.top[1]/c.start[1]).toFixed(c.top[1]/c.start[1]<10?1:0)}×`))+
+    fact("First SELL",sell(c.firstSell))+(c.bestSell&&c.bestSell[0]!==c.firstSell[0]?fact("Highest SELL",sell(c.bestSell)):"");
+}
+function draw(t){
+  const v=views[t];
+  [...$("tabs").children].forEach((b,i)=>b.className=i===t?"on":"");
+  view=D.series.filter(r=>r[0]>=v.from&&r[0]<=v.to);
   const p=view.map(r=>r[1]), lo=Math.min(...p), hi=Math.max(...p), n=view.length;
-  const log=hi/lo>20, f=v=>log?Math.log(v):v;   // long ranges need a log scale
-  const X=i=>4+i*450/Math.max(n-1,1), Y=v=>18+(f(hi)-f(v))*190/((f(hi)-f(lo))||1);
-  let out=`<text x="4" y="14" fill="#969cab" font-size="18">High ${money(hi)}</text><text x="4" y="229" fill="#969cab" font-size="18">Low ${money(lo)}</text><text x="454" y="229" text-anchor="end" fill="#969cab" font-size="14">${view[0][0].slice(0,4)} – ${view[n-1][0].slice(0,4)}${log?" · log scale":""}</text>`;
-  let i=0;
+  const log=hi/lo>20, f=x=>log?Math.log(x):x;
+  const X=i=>8+i*484/Math.max(n-1,1), Y=x=>30+(f(hi)-f(x))*190/((f(hi)-f(lo))||1);
+  let out="", i=0;
   while(i<n-1){ let j=i+1; while(j<n-1&&view[j+1][2]===view[i+1][2])j++;
     const s=view[i+1][2];
-    out+=`<polyline fill="none" stroke="${COL[s]}" stroke-width="${s==="H"?1.6:3.2}" stroke-linejoin="round" stroke-linecap="round" points="${view.slice(i,j+1).map((r,k)=>X(i+k)+","+Y(r[1])).join(" ")}"/>`; i=j; }
-  [["B",234,"BUY"],["S",252,"SELL"]].forEach(([s,y,t])=>{
-    out+=`<rect x="4" y="${y}" width="454" height="14" rx="3" fill="#20242f"/>`;
-    view.forEach((r,k)=>{if(r[2]===s||(s==="B"&&r[2]==="K"))out+=`<rect x="${X(k)-.8}" y="${y}" width="${Math.max(1.6,450/n)}" height="14" fill="${COL[r[2]]}"/>`});
-    out+=`<text x="498" y="${y+12}" text-anchor="end" fill="#969cab" font-size="14">${t}</text>`;});
-  out+=`<line id="cur" y1="14" y2="266" stroke="#f2f3f5" stroke-width="1" opacity="0"/><circle id="dot" r="5" fill="${COL[view[n-1][2]]}" cx="${X(n-1)}" cy="${Y(view[n-1][1])}"/>`;
-  $("chart").innerHTML=out; show(n-1,false);
+    out+=`<polyline fill="none" stroke="${COL[s]}" stroke-width="${s==="H"?1.8:3.6}" stroke-linejoin="round" stroke-linecap="round" points="${view.slice(i,j+1).map((r,k)=>X(i+k)+","+Y(r[1])).join(" ")}"/>`; i=j; }
+  const tag=(k,text,y)=>{const x=X(k), a=x<130?"start":x>370?"end":"middle";
+    return `<circle cx="${x}" cy="${Y(view[k][1])}" r="6" fill="#f2f3f5" stroke="#0d0f14" stroke-width="2"/><text x="${x}" y="${y}" text-anchor="${a}" fill="#f2f3f5" font-size="17" font-weight="600">${text}</text>`;};
+  const top=p.indexOf(hi);
+  if(v.c){out+=tag(0,`First BUY ${money(view[0][1])}`,Y(view[0][1])<120?18:244)+(top?tag(top,`${v.c.ongoing?"High":"Top"} ${money(hi)}`,18):"");}
+  else{out+=tag(top,`Top ${money(hi)}`,18)+`<text x="8" y="244" fill="#969cab" font-size="15">${log?"Early years stretched so you can see them":""}</text>`;}
+  out+=`<line id="cur" y1="24" y2="226" stroke="#f2f3f5" stroke-width="1" opacity="0"/><circle id="dot" r="6" opacity="0"/>`;
+  $("chart").innerHTML=out; show(n-1,false); facts(v);
   $("chart").onpointermove=$("chart").onpointerdown=e=>{
-    const box=$("chart").getBoundingClientRect(), k=Math.max(0,Math.min(n-1,Math.round(((e.clientX-box.left)*500/box.width-4)*(n-1)/450)));
+    const box=$("chart").getBoundingClientRect(), k=Math.max(0,Math.min(n-1,Math.round(((e.clientX-box.left)*500/box.width-8)*(n-1)/484)));
     show(k,true); $("cur").setAttribute("x1",X(k)); $("cur").setAttribute("x2",X(k)); $("cur").setAttribute("opacity",.6);
-    $("dot").setAttribute("cx",X(k)); $("dot").setAttribute("cy",Y(view[k][1])); $("dot").setAttribute("fill",COL[view[k][2]]); };
+    for(const [a,val] of [["cx",X(k)],["cy",Y(view[k][1])],["fill",COL[view[k][2]]],["opacity",1]])$("dot").setAttribute(a,val); };
 }
-function show(k,touched){const r=view[k];$("read").innerHTML=`<b>${day(r[0])}</b> · ${money(r[1])} · <b style="color:${r[2]==="H"?"#aab1c0":COL[r[2]]}">${NAME[r[2]]}</b>`+(touched?"":' <span class="muted">· drag on chart</span>');}
-Object.keys(RANGES).forEach(l=>{const t=document.createElement("button");t.textContent=l;t.onclick=()=>draw(l);$("tabs").appendChild(t);});
-draw("Since 2022");
+function show(k,touched){const r=view[k];$("read").innerHTML=touched?`<b>${day(r[0])}</b> · ${money(r[1])} · <b style="color:${r[2]==="H"?"#aab1c0":COL[r[2]]}">${NAME[r[2]]}</b>`:'<span class="muted">Slide your finger on the chart to see any day</span>';}
+views.forEach((v,i)=>{const b=document.createElement("button");b.innerHTML=`${v.label}<small>${v.sub}</small>`;b.onclick=()=>draw(i);$("tabs").appendChild(b);});
+draw(views.length-1);
 
-const PILL={"1":["BUY","BUY"],"0":["HOLD","NEUTRAL"],"-1":["SELL","SELL"],"null":["NO","NO DATA"]};
+const PILL={"1":["BUY","CHEAP"],"0":["HOLD","IN BETWEEN"],"-1":["SELL","EXPENSIVE"],"null":["NO","NO DATA"]};
 [...new Set(D.items.map(i=>i.cat))].forEach(cat=>{
-  $("list").insertAdjacentHTML("beforeend",`<h2>${cat}</h2><div class="card" style="padding:4px 16px">`+D.items.filter(i=>i.cat===cat).map(i=>{
+  const items=D.items.filter(i=>i.cat===cat), count=s=>items.filter(i=>i.score===s).length;
+  const tally=[[1,"BUY","cheap"],[0,"HOLD","in between"],[-1,"SELL","expensive"],[null,"NO","no data"]].filter(t=>count(t[0])).map(([s,c,w])=>`<span class="pill ${c}">${count(s)} ${w}</span>`).join(" ");
+  $("list").insertAdjacentHTML("beforeend",`<details class="card group"><summary><b>${cat}</b><span>${tally}</span></summary>`+items.map(i=>{
     const [c,t]=PILL[String(i.score)];
-    return `<div class="ind"><div><b>${i.name}</b><div class="muted">${i.plain}</div>
-<details><summary>${i.flip?"⚡ Close to changing · ":""}When it votes</summary><div class="muted">Buy ${i.buy.replace("<","&lt;")} · Sell ${i.sell.replace("<","&lt;")}</div></details></div>
-<div class="val"><strong>${i.shown}</strong><span class="pill ${c}">${t}</span></div></div>`}).join("")+"</div>");});
-</script></body></html>
+    return `<div class="ind"><div><b>${i.name}</b><div class="muted">${i.plain}</div><div class="muted">${i.flip?"⚡ Close to changing · ":""}Cheap ${i.buy.replace("<","&lt;")} · Expensive ${i.sell.replace("<","&lt;")}</div></div>
+<div class="val"><strong>${i.shown}</strong><span class="pill ${c}">${t}</span></div></div>`}).join("")+"</details>");});
+</script>
+</body></html>
 """
 
 if __name__ == "__main__":
     text = TEMPLATE.replace("__DATA__", json.dumps(payload()).replace("</", "<\\/"))
-    text = text.replace("BTC Dominance, on-chain and market data from free public sources;", "Free public data, including")
     with open("index.html", "w", encoding="utf-8") as f:
         f.write(text)

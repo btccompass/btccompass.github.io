@@ -9,6 +9,7 @@ permissions:
   contents: write
   pages: write       # publish the phone app
   id-token: write
+  issues: write      # colour-change emails
 
 concurrency:
   group: btc-consensus
@@ -44,6 +45,17 @@ jobs:
           git commit -m "Daily consensus update"
           git pull --rebase
           git push
+      - name: Email on colour change
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          now=$(python -c "import csv;print(list(csv.DictReader(open('signal_history.csv',encoding='utf-8')))[-1]['signal'])")
+          case "$now" in *INSUFFICIENT*) exit 0;; esac
+          title="BTC Compass: $now"
+          last=$(gh issue list --state all --limit 100 --json title,author --jq '[.[] | select(.author.is_bot and (.title | startswith("BTC Compass:")))][0].title // ""')
+          [ "$last" = "$title" ] && exit 0
+          gh issue create --title "$title" --body "Today's colour: $now. Open https://btccompass.github.io to see why."
       - name: Build phone app
         run: |
           python page.py

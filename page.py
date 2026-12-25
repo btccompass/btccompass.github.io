@@ -37,6 +37,42 @@ def cycles(chart):
     return out
 
 
+def plan(chart):
+    """Equal buys on each green day, sell all at the first red, roll into the next round.
+    Trades happen the day after a signal."""
+    p, last = chart.btc_price, len(chart) - 1
+    rounds, green, buying = [], [], []
+    for i in chart.index:
+        s = chart.sig[i]
+        if s == "BUY":
+            green.append(p[min(i + 1, last)])
+        if s in ("BUY", "KEEP"):
+            buying.append((i, p[min(i + 1, last)]))
+        if s == "SELL" and green:
+            sell = p[min(i + 1, last)]
+            avg = lambda x: len(x) / sum(1 / v for v in x)
+            rounds.append({"first": buying[0][0], "from": chart.date[buying[0][0]].year,
+                           "to": chart.date[i].year, "avg": avg(green), "sell": sell,
+                           "gain": sell / avg(green), "orange": sell / avg([v for _, v in buying])})
+            green, buying = [], []
+    # "recent" = the last two finished cycles
+    start = cycles(chart)[-3]["start"][0]
+    recent = [r for r in rounds if chart.date[r["first"]].strftime("%Y-%m-%d") >= start]
+    def run(rs, key="gain"):
+        v, steps = 10000, []
+        for r in rs:
+            v *= r[key]
+            steps.append(v)
+        return steps
+    def hold(rs):
+        return 10000 / rs[0]["avg"] * p.iloc[-1]
+    return {"since": recent[0]["from"], "until": recent[-1]["to"],
+            "steps": [{"from": r["from"], "to": r["to"], "buy": round(r["avg"]), "sell": round(r["sell"]),
+                       "value": round(v)} for r, v in zip(recent, run(recent))],
+            "hold": round(hold(recent)), "orange": round(run(recent, "orange")[-1]),
+            "allSince": rounds[0]["from"], "all": round(run(rounds)[-1]), "allHold": round(hold(rounds))}
+
+
 def payload():
     hist = pd.read_csv("signal_history.csv")
     last = hist.iloc[-1]
@@ -60,7 +96,7 @@ def payload():
     buys = chart.date[chart.sig == "BUY"]
     since = buys.iloc[-1].strftime("%Y-%m-%d") if len(buys) else None
     return {"date": str(last.date_utc), "price": float(last.btc_price), "signal": signal,
-            "since": since, "cycles": cycles(chart), "value": v, "neutral": n, "risk": r, "na": na, "buyNeed": b.BUY_VOTES,
+            "since": since, "cycles": cycles(chart), "plan": plan(chart), "value": v, "neutral": n, "risk": r, "na": na, "buyNeed": b.BUY_VOTES,
             "sellNeed": b.SELL_VOTES, "items": items, "series": series}
 
 
@@ -125,16 +161,25 @@ details{margin-top:4px}summary{font-size:12px;color:#969cab;cursor:pointer}
 .group>summary b::after{content:" ▾";color:#969cab}
 .group[open]>summary b::after{content:" ▴"}
 .group .ind:first-of-type{border-top:1px solid #242835}
+.step{display:flex;gap:12px;align-items:center;padding:8px 0}
+.step i{flex:none;width:34px;height:34px;border-radius:50%;background:var(--c);color:#0d0f14;font-style:normal;font-weight:700;display:flex;align-items:center;justify-content:center}
+#plan h3{font-size:17px;margin:18px 0 6px}
+.grow{margin:10px 0}.grow .row{align-items:flex-end;gap:8px}.grow small{display:block;font-size:12px;color:#969cab}.grow b{font-size:19px;white-space:nowrap}
+.track{height:10px;background:#2b303d;border-radius:5px;margin-top:5px}.track i{display:block;height:100%;border-radius:5px}
+.care{margin-top:16px;border:1px solid #6b5426;background:#2a2316;border-radius:12px;padding:12px 14px;font-size:13px}
+.care ul{margin:6px 0 0;padding-left:18px}.care li{margin:4px 0}
 </style></head><body>
 <div class="warn" id="stale">This reading is more than 2 days old. The daily update may have stopped.</div>
 <h1 style="font-size:20px;text-align:center;margin-bottom:12px">🧭 BTC Compass</h1>
 <div id="hero"></div>
+<h2>The plan</h2>
+<div class="card" id="plan"></div>
 <h2>Price and signals</h2>
 <div class="card">
 <div class="chips" id="tabs"></div>
 <div class="read" id="read"></div>
 <svg id="chart" viewBox="0 0 500 250"></svg>
-<div class="key"><span><b style="background:#2fbf71"></b>Buy</span><span><b style="background:#ffa01f"></b>Keep buying</span><span><b style="background:#667085"></b>Stay out</span><span><b style="background:#ff5c61"></b>Sell</span></div>
+<div class="key"><span><b style="background:#2fbf71"></b>Buy</span><span><b style="background:#ffa01f"></b>Hold</span><span><b style="background:#667085"></b>Stay out</span><span><b style="background:#ff5c61"></b>Sell</span></div>
 <div class="facts" id="facts"></div>
 <details><summary>About the past colours</summary><p class="muted">They apply today's rule to older data with 15 indicators (fewer in the early years). Nobody was shown these signals at the time.</p></details>
 </div>
@@ -143,19 +188,35 @@ details{margin-top:4px}summary{font-size:12px;color:#969cab;cursor:pointer}
 <p class="muted">Tap a group to open it. Free public data, including Coin Metrics Community (CC BY-NC 4.0). Not financial advice.</p>
 <script>
 const D=__DATA__;
-const $=id=>document.getElementById(id), NAME={B:"BUY",K:"KEEP BUYING",H:"STAY OUT",S:"SELL"}, COL={B:"#2fbf71",K:"#ffa01f",H:"#667085",S:"#ff5c61"};
+const $=id=>document.getElementById(id), NAME={B:"BUY",K:"HOLD",H:"STAY OUT",S:"SELL"}, COL={B:"#2fbf71",K:"#ffa01f",H:"#667085",S:"#ff5c61"};
 const money=v=>"$"+Math.round(v).toLocaleString("en-US");
 const when=(s,o)=>new Date(s+"T12:00:00Z").toLocaleDateString("en-GB",o);
 const day=s=>when(s,{day:"numeric",month:"short",year:"numeric"}), month=s=>when(s,{month:"short",year:"numeric"});
 if(Date.now()-new Date(D.date+"T12:00:00Z")>2.5*864e5)$("stale").style.display="block";
 
 const cls=D.signal==="NO DATA"?"NO":D.signal, total=D.items.length;
-const act={BUY:"Good time to buy",KEEP:"Carry on with your regular buys",SELL:"Time to sell",HOLD:"Be out of the market","NO DATA":"Too much data is missing"}[D.signal];
+const act={BUY:"Good time to buy",KEEP:"Stop buying. Keep what you have.",SELL:"Time to sell",HOLD:"Be out of the market","NO DATA":"Too much data is missing"}[D.signal];
 const bar=(label,n,need,c)=>`<div class="${c}"><div class="row"><span>${label}</span><span><b>${n}</b> of ${total} · needs ${need}</span></div>
 <div class="bar"><i style="width:${100*n/total}%"></i><u style="left:${100*need/total}%"></u></div></div>`;
 $("hero").innerHTML=`<div class="card hero ${cls}"><div class="muted">${day(D.date)} · BTC ${money(D.price)}</div>
-<div class="sig" style="${D.signal==="KEEP"||D.signal==="HOLD"?"font-size:42px":""}">${D.signal==="KEEP"?"KEEP BUYING":D.signal==="HOLD"?"STAY OUT":D.signal}</div><div class="act">${act}</div>
+<div class="sig" style="${D.signal==="HOLD"?"font-size:42px":""}">${D.signal==="KEEP"?"HOLD":D.signal==="HOLD"?"STAY OUT":D.signal}</div><div class="act">${act}</div>
 <div class="meter">${bar("Say cheap",D.value,D.buyNeed,"BUY")}${bar("Say expensive",D.risk,D.sellNeed,"SELL")}</div></div>`;
+
+const P=D.plan, short=v=>v>=1e6?"$"+(v/1e6).toFixed(v>=1e8?0:1)+" million":money(Math.round(v/1000)*1000);
+const step=(c,n,t,s)=>`<div class="step" style="--c:${c}"><i>${n}</i><div><b>${t}</b><div class="muted">${s}</div></div></div>`;
+const end=P.steps[P.steps.length-1].value, big=Math.max(end,P.hold);
+const row=(label,sub,v,c)=>`<div class="grow"><div class="row"><span>${label}<small>${sub}</small></span><b>${short(v)}</b></div><div class="track"><i style="width:${Math.max(3,100*v/big)}%;background:${c}"></i></div></div>`;
+$("plan").innerHTML=
+  `<h3 style="margin:0;font-size:22px">Patient to buy, early to sell</h3><p class="muted" style="margin:4px 0 10px">Wait for bargains. Take profits. Go again.</p>`+
+  step("#2fbf71",1,"Green: buy the bargain","While it's green, put money in bit by bit.")+
+  step("#ffa01f",2,"Orange: hold","Stop buying. Keep what you have.")+
+  step("#ff5c61",3,"Red: take your profit","At the first red, sell and lock it in.")+
+  step("#667085",4,"Grey: stay patient","Sit in cash until the next green, then go again.")+
+  `<h3>How $10,000 grew in the replay, ${P.since}–${P.until}</h3>`+
+  row("Start",`${P.since}`,10000,"#667085")+
+  P.steps.map((s,i)=>row(`After round ${i+1}`,`bought about ${money(s.buy)} · sold ${money(s.sell)}`,s.value,"#2fbf71")).join("")+
+  row("Just holding instead","same start, never sold, value today",P.hold,"#8b909a")+
+  `<p class="muted" style="margin:14px 0 0">A replay of past results, before fees and taxes. You can still lose money.</p><p style="margin:10px 0 0;font-size:14px">⏱️ <b>Your routine:</b> set your amount once, do what the colour says, and get on with your day. An email tells you when the colour changes.</p>`;
 
 const yr=s=>s.slice(0,4);
 const views=D.cycles.map((c,i)=>({label:c.ongoing?"Now":`Cycle ${i+1}`,sub:c.ongoing?`since ${month(c.start[0])}`:`${yr(c.start[0])}–${yr(c.top[0])}`,from:c.start[0],to:c.end[0],c}));

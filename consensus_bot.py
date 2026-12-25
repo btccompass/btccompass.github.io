@@ -20,6 +20,10 @@ log = logging.getLogger("consensus")
 HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
                          "(KHTML, like Gecko) Chrome/126.0 Safari/537.36"}
 TIMEOUT = 15
+BUY_VOTES = 10   # indicators that must say Value for BUY (checked first)
+SELL_VOTES = 5   # indicators that must say Risk for SELL
+CHART_START = "2022-01-01"
+CHART_FILE = "signal_chart.png"
 NOW = datetime.now(timezone.utc)
 TODAY = pd.Timestamp(NOW.date())
 CM_URL = "https://community-api.coinmetrics.io/v4/timeseries/asset-metrics"
@@ -360,10 +364,16 @@ def evaluate():
     return rows
 
 
+SIGNALS = {"BUY": "🟢 BUY / ACCUMULATE", "SELL": "🔴 SELL / DISTRIBUTE", "HOLD": "🟡 HOLD / NEUTRAL"}
+
+
+def decide(value, risk):
+    return "BUY" if value >= BUY_VOTES else "SELL" if risk >= SELL_VOTES else "HOLD"
+
+
 def summarize(rows):
     counts = {k: sum(r["score"] == k for r in rows) for k in (1, 0, -1, None)}
-    signal = ("🟢 BUY / ACCUMULATE" if counts[1] >= 10 else
-              "🔴 SELL / DISTRIBUTE" if counts[-1] >= 10 else "🟡 HOLD / NEUTRAL")
+    signal = SIGNALS[decide(counts[1], counts[-1])]
     if counts[None] > 9:
         signal = "⚠️ INSUFFICIENT DATA"
     return signal, counts
@@ -397,9 +407,70 @@ def write_history(rows, signal, counts, btc_price):
     return history
 
 
+def chart_data():
+    """Daily price and vote counts: backtest file for the past, live log after it."""
+    frames = []
+    for path, date_col in (("backtest_signals.csv", "date"), ("signal_history.csv", "date_utc")):
+        if os.path.exists(path):
+            f = pd.read_csv(path)[[date_col, "btc_price", "value", "risk"]]
+            frames.append(f.rename(columns={date_col: "date"}))
+    d = pd.concat(frames).dropna()
+    d["date"] = pd.to_datetime(d["date"])
+    d = d.drop_duplicates("date", keep="last").sort_values("date")  # live log wins
+    return d[d["date"] >= CHART_START].reset_index(drop=True)
+
+
+def write_chart():
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.dates as md
+    import matplotlib.pyplot as plt
+    from matplotlib.collections import LineCollection
+    from matplotlib.lines import Line2D
+
+    d = chart_data()
+    x, y = md.date2num(d["date"]), d["btc_price"].to_numpy()
+    sig = [decide(v, r) for v, r in zip(d["value"], d["risk"])]
+    color = {"BUY": "#008300", "HOLD": "#b5b3ac", "SELL": "#d03b3b"}
+    fig, (ax, lane) = plt.subplots(2, 1, figsize=(10, 6), sharex=True, facecolor="#fcfcfb",
+                                   gridspec_kw={"height_ratios": [8, 1.3], "hspace": 0.05})
+    points = np.c_[x, y]
+    ax.add_collection(LineCollection(np.stack([points[:-1], points[1:]], axis=1),
+                                     colors=[color[s] for s in sig[1:]],
+                                     linewidths=[1.6 if s == "HOLD" else 3 for s in sig[1:]],
+                                     capstyle="round"))
+    ax.plot(x[-1], y[-1], "o", ms=8, color=color[sig[-1]])
+    ax.set_xlim(x[0], x[-1] + 20)
+    ax.set_ylim(0, y.max() * 1.12)
+    ax.yaxis.set_major_formatter(lambda v, _: f"${v / 1000:,.0f}k")
+    ax.grid(axis="y", color="#e6e5e0", lw=0.8)
+    ax.set_title(f"Bitcoin price and signal  |  {d['date'].iloc[-1]:%d %b %Y}: "
+                 f"${y[-1]:,.0f}, {sig[-1]}", loc="left", fontsize=12, color="#0b0b0b", pad=28)
+    ax.legend(handles=[Line2D([], [], color=color[k], lw=4, label=k) for k in color],
+              loc="lower left", bbox_to_anchor=(0, 1.0), ncol=3, frameon=False)
+    for name, level in (("BUY", 1), ("SELL", 0)):
+        lane.vlines(x[[s == name for s in sig]], level + 0.08, level + 0.92, color=color[name], lw=1.2)
+    lane.set_ylim(0, 2)
+    lane.set_yticks([1.5, 0.5], ["BUY", "SELL"], fontsize=9)
+    lane.xaxis.set_major_locator(md.YearLocator())
+    lane.xaxis.set_major_formatter(md.DateFormatter("%Y"))
+    for a in (ax, lane):
+        a.set_facecolor("#fcfcfb")
+        a.tick_params(length=0, colors="#52514e")
+        for spine in a.spines.values():
+            spine.set_visible(False)
+    fig.savefig(CHART_FILE, dpi=150, bbox_inches="tight")
+    plt.close(fig)
+
+
 def write_readme(rows, signal, counts, price_text, history):
     out = ["# ₿ Bitcoin Consensus Dashboard", "", f"**Updated:** {stamps()}  ",
-           f"**BTC price:** {price_text}", "", f"## {signal}", "", f"**{scorecard(counts)}**", ""]
+           f"**BTC price:** {price_text}", "", f"## {signal}", "", f"**{scorecard(counts)}**", "",
+           f"BUY needs {BUY_VOTES}+ Value votes. SELL needs {SELL_VOTES}+ Risk votes. Otherwise HOLD.", ""]
+    if os.path.exists(CHART_FILE):
+        out += [f"![Bitcoin price coloured by signal since 2022]({CHART_FILE})", "",
+                "_Past days use the 15 indicators that could be backtested; new days use all that work. "
+                "The colours apply today's rule to the past._", ""]
     category = None
     for r in rows:
         if r["cat"] != category:
@@ -414,7 +485,7 @@ def write_readme(rows, signal, counts, price_text, history):
         p = f"${float(h['btc_price']):,.0f}" if h["btc_price"] else "N/A"
         out.append(f"| {h['date_utc']} | {p} | {h['signal']} | {h['value']} / {h['neutral']} / {h['risk']} / {h['na']} |")
     if os.path.exists("BACKTEST.md"):
-        out += ["", "**[Backtest: how these rules did in the past](BACKTEST.md)**"]
+        out += ["", f"**[Backtest report](BACKTEST.md)** (main results use SELL at 10, not {SELL_VOTES})"]
     out += ["", "[Full history](signal_history.csv) · On-chain data: Coin Metrics Community (CC BY-NC 4.0) · "
             "Not financial advice."]
     with open("README.md", "w", encoding="utf-8") as f:
@@ -467,6 +538,10 @@ def main():
         btc_price = ""
     price_text = f"${btc_price:,.0f}" if btc_price else "N/A"
     history = write_history(rows, signal, counts, btc_price)
+    try:
+        write_chart()
+    except Exception as exc:
+        log.error("chart failed: %s", exc)
     write_readme(rows, signal, counts, price_text, history)
     send_telegram(telegram_lines(rows, signal, counts, price_text))
     log.info("Done: %s", signal)

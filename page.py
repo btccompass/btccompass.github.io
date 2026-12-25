@@ -31,6 +31,7 @@ def payload():
         items.append(item)
     v, n, r, na = (int(last[c]) for c in ("value", "neutral", "risk", "na"))
     signal = "NO DATA" if na > 9 else b.decide(v, r)
+    b.CHART_START = "2000-01-01"  # the app shows the whole history
     chart = b.chart_data()
     series = [[d.strftime("%Y-%m-%d"), round(p), b.decide(a, c)[0]]
               for d, p, a, c in zip(chart.date, chart.btc_price, chart.value, chart.risk)]
@@ -66,7 +67,7 @@ padding:calc(16px + env(safe-area-inset-top)) 14px 40px;max-width:560px;margin:a
 .dots i.on{background:var(--c)}
 .dots i.need{box-shadow:4px 0 0 -2px #f2f3f5}
 h2{font-size:13px;text-transform:uppercase;letter-spacing:1px;color:#969cab;margin:20px 4px 8px}
-.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 button{font:inherit;color:#969cab;background:#222632;border:0;border-radius:20px;padding:7px 14px}
 button.on{background:#f2f3f5;color:#0d0f14;font-weight:600}
 svg{display:block;width:100%;touch-action:pan-y}
@@ -88,7 +89,7 @@ details{margin-top:4px}summary{font-size:12px;color:#969cab;cursor:pointer}
 <div class="card">
 <div class="tabs" id="tabs"></div><div class="read" id="read"></div><svg id="chart" viewBox="0 0 500 270"></svg>
 <div class="key"><span><b style="background:#2fbf71"></b>Buy</span><span><b style="background:#667085"></b>Hold</span><span><b style="background:#ff5c61"></b>Sell</span></div>
-<p class="muted" style="margin-top:8px">Past colours apply today's rule to older data with 15 indicators.</p>
+<p class="muted" style="margin-top:8px">Past colours apply today's rule to older data with 15 indicators. Fewer existed in the early years.</p>
 </div>
 <div id="list"></div>
 <p class="muted">BTC Dominance, on-chain and market data from free public sources; Coin Metrics Community (CC BY-NC 4.0). Not financial advice.</p>
@@ -108,14 +109,16 @@ $("hero").innerHTML=`<div class="card hero ${cls}"><div class="muted">${day(D.da
 <div class="row"><span>Sell votes</span><span><b>${D.risk}</b> of ${D.sellNeed} needed</span></div>${dots(D.risk,D.sellNeed,"SELL")}
 <div class="muted">${D.neutral} neutral${D.na?` · ${D.na} without data`:""}</div></div></div>`;
 
-const RANGES={"Since 2022":1e9,"1 year":365,"90 days":90};
+const ago=days=>new Date(Date.parse(D.date+"T12:00:00Z")-days*864e5).toISOString().slice(0,10);
+const RANGES={"All":"0","5 years":ago(1826),"Since 2022":"2022-01-01","1 year":ago(365),"90 days":ago(90),"30 days":ago(30)};
 let view=[];
 function draw(label){
-  view=D.series.slice(-RANGES[label]);
+  view=D.series.filter(r=>r[0]>=RANGES[label]);
   [...$("tabs").children].forEach(t=>t.className=t.textContent===label?"on":"");
   const p=view.map(r=>r[1]), lo=Math.min(...p), hi=Math.max(...p), n=view.length;
-  const X=i=>4+i*450/Math.max(n-1,1), Y=v=>18+(hi-v)*190/((hi-lo)||1);
-  let out=`<text x="4" y="14" fill="#969cab" font-size="18">High ${money(hi)}</text><text x="4" y="229" fill="#969cab" font-size="18">Low ${money(lo)}</text>`;
+  const log=hi/lo>20, f=v=>log?Math.log(v):v;   // long ranges need a log scale
+  const X=i=>4+i*450/Math.max(n-1,1), Y=v=>18+(f(hi)-f(v))*190/((f(hi)-f(lo))||1);
+  let out=`<text x="4" y="14" fill="#969cab" font-size="18">High ${money(hi)}</text><text x="4" y="229" fill="#969cab" font-size="18">Low ${money(lo)}</text><text x="454" y="229" text-anchor="end" fill="#969cab" font-size="14">${view[0][0].slice(0,4)} – ${view[n-1][0].slice(0,4)}${log?" · log scale":""}</text>`;
   let i=0;
   while(i<n-1){ let j=i+1; while(j<n-1&&view[j+1][2]===view[i+1][2])j++;
     const s=view[i+1][2];

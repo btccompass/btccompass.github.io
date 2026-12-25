@@ -5,8 +5,8 @@ import consensus_bot as b
 
 PLAIN = {
     "mvrv": "Market price vs what holders paid", "nupl": "Unrealised profit across the network",
-    "puell": "Miner income vs its yearly average", "rhodl": "Short vs long term activity (stand-in)",
-    "reserve": "Holder conviction vs price (stand-in)", "mayer": "Price vs 200-day average",
+    "puell": "Miner income vs its yearly average",
+    "mayer": "Price vs 200-day average",
     "wma200": "Price above or below 200-week average", "ma2y": "Price vs 2-year average",
     "ahr999": "Long-term accumulation gauge", "rsi_d": "Daily momentum", "rsi_w": "Weekly momentum",
     "pi": "Cycle-top moving averages", "dom": "Bitcoin's share of all crypto",
@@ -101,12 +101,12 @@ if(Date.now()-new Date(D.date+"T12:00:00Z")>2.5*864e5)$("stale").style.display="
 const cls=D.signal==="NO DATA"?"NO":D.signal;
 const why={BUY:`${D.value} indicators say cheap. BUY needs ${D.buyNeed}.`,SELL:`${D.risk} indicators say risky. SELL needs ${D.sellNeed}.`,
 HOLD:"Not enough votes for BUY or SELL.","NO DATA":"Too many indicators are missing."}[D.signal];
-const dots=(n,need,c)=>`<div class="dots ${c}">`+Array.from({length:19},(_,i)=>`<i class="${i<n?"on":""} ${i==need-1?"need":""}"></i>`).join("")+"</div>";
+const dots=(n,need,c)=>`<div class="dots ${c}">`+Array.from({length:D.items.length},(_,i)=>`<i class="${i<n?"on":""} ${i==need-1?"need":""}"></i>`).join("")+"</div>";
 $("hero").innerHTML=`<div class="card hero ${cls}"><div class="muted">${day(D.date)}</div><div class="price">BTC ${money(D.price)}</div>
 <div class="sig">${D.signal}</div><div>${why}</div><div class="meter">
 <div class="row"><span>Buy votes</span><span><b>${D.value}</b> of ${D.buyNeed} needed</span></div>${dots(D.value,D.buyNeed,"BUY")}
 <div class="row"><span>Sell votes</span><span><b>${D.risk}</b> of ${D.sellNeed} needed</span></div>${dots(D.risk,D.sellNeed,"SELL")}
-<div class="muted">${D.neutral} neutral · ${D.na} without data</div></div></div>`;
+<div class="muted">${D.neutral} neutral${D.na?` · ${D.na} without data`:""}</div></div></div>`;
 
 const RANGES={"Since 2022":1e9,"1 year":365,"90 days":90};
 let view=[];

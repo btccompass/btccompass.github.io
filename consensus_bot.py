@@ -1,4 +1,4 @@
-"""19-indicator Bitcoin consensus bot: README dashboard + CSV log (Telegram optional)."""
+"""17-indicator Bitcoin consensus bot: README dashboard + CSV log (Telegram optional)."""
 import csv
 import html
 import io
@@ -183,21 +183,6 @@ def puell():
     return iss.iloc[-1] / iss.rolling(365).mean().iloc[-1]
 
 
-def rhodl_proxy():
-    """PROXY: (7d / 365d velocity of realized value) x network age in days."""
-    velocity = (cm("TxTfrValAdjUSD") / realized_cap()).dropna()
-    ratio = velocity.rolling(7).mean().iloc[-1] / velocity.rolling(365).mean().iloc[-1]
-    return ratio * (velocity.index[-1] - pd.Timestamp("2009-01-03")).days
-
-
-def reserve_risk_proxy():
-    """PROXY: price / cumulative (price - 30d median of price x share of value moved)."""
-    px, moved, mcap = cm("PriceUSD"), cm("TxTfrValAdjUSD"), cm("CapMrktCurUSD")
-    spent = (px * moved / mcap).dropna().rolling(30, min_periods=1).median()
-    bank = (px - spent).dropna().cumsum()
-    return price() / bank.iloc[-1]
-
-
 def ahr999():
     geo_mean = np.exp(np.log(btc().tail(200)).mean())
     age = (TODAY - pd.Timestamp("2009-01-03")).days
@@ -318,8 +303,6 @@ INDICATORS = [
     (A, "mvrv", "MVRV Ratio", mvrv, "<", 1.0, ">", 2.5, "{:.2f}", None),
     (A, "nupl", "NUPL", nupl, "<", 0.0, ">", 0.70, "{:.3f}", 0.02),
     (A, "puell", "Puell Multiple", puell, "<", 0.50, ">", 2.20, "{:.2f}", None),
-    (A, "rhodl", "RHODL proxy*", rhodl_proxy, "<", 1000, ">", 10000, "{:,.0f}", None),
-    (A, "reserve", "Reserve Risk proxy*", reserve_risk_proxy, "<", 0.0015, ">", 0.005, "{:.5f}", None),
     (B, "mayer", "Mayer Multiple", lambda: price() / sma(200), "<", 0.80, ">", 2.20, "{:.2f}", None),
     (B, "wma200", "200-Week MA Heatmap", lambda: 100 * (price() / sma(1400) - 1), "<", 0, ">", 200, "{:+.1f}%", 5),
     (B, "ma2y", "2-Year MA Multiplier", lambda: price() / sma(730), "<", 1.0, ">", 5.0, "{:.2f}x", None),
@@ -401,7 +384,7 @@ def write_history(rows, signal, counts, btc_price):
     entry.update({r["key"]: "" if r["raw"] is None else round(r["raw"], 6) for r in rows})
     history.append(entry)  # re-running on the same day replaces that day's row
     with open(path, "w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=fields)
+        writer = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
         writer.writeheader()
         writer.writerows(history)
     return history
@@ -479,8 +462,7 @@ def write_readme(rows, signal, counts, price_text, history):
         flag = " **[NEAR FLIP]**" if r["flip"] else ""
         rule = r["rule"].replace("<", "&lt;").replace(">", "&gt;")
         out.append(f"| {r['name']} | {r['shown']} | {ICON[r['score']]}{flag} | {rule} |")
-    out += ["", "\\* Open-data proxy, not the proprietary metric; thresholds are not calibrated to it.", "",
-            "## Last 30 runs", "", "| Date (UTC) | BTC | Signal | Value / Neutral / Risk / N/A |", "|---|---|---|---|"]
+    out += ["", "## Last 30 runs", "", "| Date (UTC) | BTC | Signal | Value / Neutral / Risk / N/A |", "|---|---|---|---|"]
     for h in reversed(history[-30:]):
         p = f"${float(h['btc_price']):,.0f}" if h["btc_price"] else "N/A"
         out.append(f"| {h['date_utc']} | {p} | {h['signal']} | {h['value']} / {h['neutral']} / {h['risk']} / {h['na']} |")
@@ -504,7 +486,7 @@ def telegram_lines(rows, signal, counts, price_text):
         flag = " <b>[NEAR FLIP]</b>" if r["flip"] else ""
         lines.append(f"{ICON[r['score']]} {esc(r['name'])}: <code>{r['shown']}</code>{flag}")
         lines.append(f"    <i>{esc(r['rule'])}</i>")
-    return lines + ["", "<i>* proxy. Not financial advice.</i>"]
+    return lines + ["", "<i>Not financial advice.</i>"]
 
 
 def send_telegram(lines):

@@ -7,6 +7,8 @@ on:
 
 permissions:
   contents: write
+  pages: write       # publish the phone app
+  id-token: write
 
 concurrency:
   group: btc-consensus
@@ -15,6 +17,9 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
@@ -39,3 +44,13 @@ jobs:
           git commit -m "Daily consensus update"
           git pull --rebase
           git push
+      - name: Build phone app
+        run: |
+          python page.py
+          mkdir -p site
+          cp index.html manifest.webmanifest icon-180.png icon-512.png site/
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v5

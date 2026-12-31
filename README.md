@@ -1,7 +1,7 @@
 # 🧭 BTC Compass
 
-**Updated:** 2026-12-30 01:02 UTC | 2026-12-29 08:02 PM EST  
-**BTC price:** $48,039
+**Updated:** 2026-12-31 00:59 UTC | 2026-12-30 07:59 PM EST  
+**BTC price:** $50,998
 
 ## 🟢 BUY / ACCUMULATE
 
@@ -18,48 +18,49 @@ _Past days use the 15 indicators that could be backtested; new days use all that
 
 | Indicator | Value | Signal | Thresholds |
 |---|---|---|---|
-| MVRV Ratio | 0.99 | 🟢 VALUE **[NEAR FLIP]** | Buy &lt; 1.00 · Sell &gt; 2.50 |
-| NUPL | -0.008 | 🟢 VALUE **[NEAR FLIP]** | Buy &lt; 0.000 · Sell &gt; 0.700 |
-| Puell Multiple | 0.82 | 🟡 NEUTRAL | Buy &lt; 0.50 · Sell &gt; 2.20 |
+| MVRV Ratio | 0.97 | 🟢 VALUE **[NEAR FLIP]** | Buy &lt; 1.00 · Sell &gt; 2.50 |
+| NUPL | -0.026 | 🟢 VALUE | Buy &lt; 0.000 · Sell &gt; 0.700 |
+| Puell Multiple | 0.68 | 🟡 NEUTRAL | Buy &lt; 0.50 · Sell &gt; 2.20 |
 
 ### Price & Valuation
 
 | Indicator | Value | Signal | Thresholds |
 |---|---|---|---|
-| Mayer Multiple | 0.71 | 🟢 VALUE | Buy &lt; 0.80 · Sell &gt; 2.20 |
-| 200-Week MA Heatmap | -30.3% | 🟢 VALUE | Buy &lt; +0.0% · Sell &gt; +200.0% |
-| 2-Year MA Multiplier | 0.56x | 🟢 VALUE | Buy &lt; 1.00x · Sell &gt; 5.00x |
-| Ahr999 Index | 0.18 | 🟢 VALUE | Buy &lt; 0.45 · Sell &gt; 4.00 |
+| Mayer Multiple | 0.75 | 🟢 VALUE | Buy &lt; 0.80 · Sell &gt; 2.20 |
+| 200-Week MA Heatmap | -26.0% | 🟢 VALUE | Buy &lt; +0.0% · Sell &gt; +200.0% |
+| 2-Year MA Multiplier | 0.59x | 🟢 VALUE | Buy &lt; 1.00x · Sell &gt; 5.00x |
+| Ahr999 Index | 0.20 | 🟢 VALUE | Buy &lt; 0.45 · Sell &gt; 4.00 |
 
 ### Technical
 
 | Indicator | Value | Signal | Thresholds |
 |---|---|---|---|
-| RSI (14-Day) | 44.2 | 🟡 NEUTRAL | Buy &lt; 30.0 · Sell &gt; 75.0 |
-| RSI (14-Week) | 30.6 | 🟢 VALUE | Buy &lt; 35.0 · Sell &gt; 80.0 |
-| Pi Cycle (111d / 2x350d) | 0.488 | 🟢 VALUE | Buy &lt; 0.750 · Sell &gt;= 1.000 |
+| RSI (14-Day) | 53.4 | 🟡 NEUTRAL | Buy &lt; 30.0 · Sell &gt; 75.0 |
+| RSI (14-Week) | 33.8 | 🟢 VALUE **[NEAR FLIP]** | Buy &lt; 35.0 · Sell &gt; 80.0 |
+| Pi Cycle (111d / 2x350d) | 0.487 | 🟢 VALUE | Buy &lt; 0.750 · Sell &gt;= 1.000 |
 
 ### Market Structure & Cycles
 
 | Indicator | Value | Signal | Thresholds |
 |---|---|---|---|
-| BTC Dominance | 54.3% | 🟡 NEUTRAL | Buy &gt; 58.0% · Sell &lt; 42.0% |
-| Altcoin Season Index | 48% | 🟡 NEUTRAL | Buy &lt; 25% · Sell &gt; 75% |
-| CBBI | 20 | 🟢 VALUE | Buy &lt; 25 · Sell &gt; 85 |
-| BTC vs S&P 500 (90d) | -39.8% | 🟢 VALUE | Buy &lt; -20.0% · Sell &gt; +50.0% |
+| BTC Dominance | 55.0% | 🟡 NEUTRAL | Buy &gt; 58.0% · Sell &lt; 42.0% |
+| Altcoin Season Index | 45% | 🟡 NEUTRAL | Buy &lt; 25% · Sell &gt; 75% |
+| CBBI | 19 | 🟢 VALUE | Buy &lt; 25 · Sell &gt; 85 |
+| BTC vs S&P 500 (90d) | -34.6% | 🟢 VALUE | Buy &lt; -20.0% · Sell &gt; +50.0% |
 
 ### Sentiment & Macro
 
 | Indicator | Value | Signal | Thresholds |
 |---|---|---|---|
-| Fear & Greed | 10 | 🟢 VALUE | Buy &lt; 25 · Sell &gt; 75 |
+| Fear & Greed | 19 | 🟢 VALUE | Buy &lt; 25 · Sell &gt; 75 |
 | US M2 YoY | +5.87% | 🟢 VALUE | Buy &gt; +5.00% · Sell &lt; +0.00% |
-| DXY / 50d SMA | 1.028 | 🟡 NEUTRAL **[NEAR FLIP]** | Buy &lt; 1.000 · Sell &gt; 1.030 |
+| DXY / 50d SMA | 1.029 | 🟡 NEUTRAL **[NEAR FLIP]** | Buy &lt; 1.000 · Sell &gt; 1.030 |
 
 ## Last 30 runs
 
 | Date (UTC) | BTC | Signal | Value / Neutral / Risk / N/A |
 |---|---|---|---|
+| 2026-12-31 | $50,998 | 🟢 BUY / ACCUMULATE | 12 / 5 / 0 / 0 |
 | 2026-12-30 | $48,039 | 🟢 BUY / ACCUMULATE | 12 / 5 / 0 / 0 |
 | 2026-12-29 | $49,008 | 🟢 BUY / ACCUMULATE | 12 / 5 / 0 / 0 |
 | 2026-12-28 | $49,293 | 🟢 BUY / ACCUMULATE | 12 / 5 / 0 / 0 |
